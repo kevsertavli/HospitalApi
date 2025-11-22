@@ -1,0 +1,156 @@
+{
+    "info": {
+        "_postman_id": "hastane-api-collection",
+        "name": "Hospital API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Create Appointment",
+            "event": [
+                {
+                    "listen": "prerequest",
+                    "script": {
+                        "exec": [
+                            "const date = new Date();",
+                            "date.setDate(date.getDate() + Math.floor(Math.random() * 10) + 1);",
+                            "date.setHours(10, 0, 0, 0);",
+                            "// Adjust for timezone if needed, but ISO string is usually fine for API if it handles UTC",
+                            "// Using local time construction for simplicity in this script context",
+                            "const startTime = date.toISOString();",
+                            "date.setHours(11, 0, 0, 0);",
+                            "const endTime = date.toISOString();",
+                            "",
+                            "pm.environment.set(\"start_time\", startTime);",
+                            "pm.environment.set(\"end_time\", endTime);",
+                            "pm.environment.set(\"appointment_date\", startTime.split('T')[0]);"
+                        ],
+                        "type": "text/javascript"
+                    }
+                },
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 201\", function () {",
+                            "    pm.response.to.have.status(201);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"appointment\": {\n        \"doctor_id\": 1,\n        \"patient_id\": 1,\n        \"start_time\": \"{{start_time}}\",\n        \"end_time\": \"{{end_time}}\",\n        \"reason\": \"Automated Test Appointment\"\n    }\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/appointments",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "appointments"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get Available Slots",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Response is an array\", function () {",
+                            "    var jsonData = pm.response.json();",
+                            "    pm.expect(jsonData).to.be.an(\"array\");",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/appointments/available?doctor_id=1&date={{appointment_date}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "appointments",
+                        "available"
+                    ],
+                    "query": [
+                        {
+                            "key": "doctor_id",
+                            "value": "1"
+                        },
+                        {
+                            "key": "date",
+                            "value": "{{appointment_date}}"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Get Doctor Schedule",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Response is a non-empty array\", function () {",
+                            "    var jsonData = pm.response.json();",
+                            "    pm.expect(jsonData).to.be.an(\"array\");",
+                            "    pm.expect(jsonData.length).to.be.above(0);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/doctors/1/schedule?date={{appointment_date}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "doctors",
+                        "1",
+                        "schedule"
+                    ],
+                    "query": [
+                        {
+                            "key": "date",
+                            "value": "{{appointment_date}}"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:3000/api/v1"
+        }
+    ]
+}
